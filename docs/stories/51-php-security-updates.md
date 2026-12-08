@@ -30,8 +30,12 @@ the version ranges `composer.json` already allows.
       would save every page's props to disk.
 - [x] `npm audit` reports no vulnerabilities (nothing to change).
 - [x] All checks pass locally, the browser tours too.
-- [ ] CI and the deploy pass on main.
-- [ ] The live site is clicked through in a browser.
+- [x] CI and the deploy pass on main. The secret scan failed once on a
+      network error at GitHub (it could not reach its own API); the
+      rerun passed.
+- [x] The live site is clicked through in a browser with a fresh demo
+      studio: login, flight deck, the four modules of a project,
+      Projects, Clients and Activity. No console errors.
 
 ## Not in this story
 
