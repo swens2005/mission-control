@@ -41,5 +41,4 @@ the version ranges `composer.json` already allows.
 
 - The releases of late November and December: they come with the next
   update, once they are two weeks old.
-- Dependabot for Composer (it watches GitHub Actions only). In the
-  backlog.
+- Dependabot for Composer (it watched GitHub Actions only): story 52.

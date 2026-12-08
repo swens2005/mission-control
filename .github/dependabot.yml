@@ -10,3 +10,37 @@ updates:
       github-actions:
         patterns:
           - "*"
+  # PHP and npm packages (story 52). A release must be two weeks old
+  # before it is proposed. Major versions are moved by hand, in a story
+  # of their own.
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      composer:
+        patterns:
+          - "*"
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 14
+    # Vite+ moves by hand: three entries in package.json go together
+    # (see CLAUDE.md, "Upgrading Vite+").
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vite-plus"
+      - dependency-name: "vite"
+      - dependency-name: "vitest"
+    groups:
+      npm:
+        patterns:
+          - "*"
