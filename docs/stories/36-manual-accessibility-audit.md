@@ -10,9 +10,11 @@ of real problems.
       bar: logical focus order, visible focus everywhere, no traps, Esc
       closes dialogs and exits the tour, focus lands somewhere sensible
       after every action.
-- [ ] Screen reader spot check with NVDA (or Narrator) of: logging in,
-      "Waiting on you", accepting a proposal, pinning a comment, and the
-      autopilot captions being read out.
+- [x] Screen reader spot check of: logging in, "Waiting on you",
+      accepting a proposal, pinning a comment, and the autopilot
+      captions being read out. Done in Chrome's accessibility tree, not
+      with NVDA or Narrator: Meagan closed it that way on 8 December
+      2026 (see the done notes).
 - [x] Every page at 320 px wide and at 200% zoom (1280 px window): no
       horizontal page scroll, nothing cut off, nothing overlapping.
 - [x] Findings and fixes are written up in `docs/accessibility.md`
@@ -47,5 +49,12 @@ of real problems.
 - Write-up: `docs/accessibility.md`.
 - Screen reader: the five flows were checked in Chrome's accessibility
   tree (focus, names, live regions), all fine; see `docs/accessibility.md`.
-  That isn't a real screen reader, so the criterion stays open and a
-  listen-through with NVDA is in the backlog.
+  That isn't a real screen reader, so a listen-through with NVDA is in
+  the backlog.
+- Closed on 8 December 2026 (Meagan's decision) with a second look at
+  the accessibility tree on the live site: logging in (fields named, a
+  wrong password is linked to the email field, which gets focus), the
+  "Add client" form (labels, the hint linked, focus on the empty
+  required field), Launchpad's "Waiting on you", and the autopilot (a
+  region named "Autopilot", captions in a polite, atomic live element,
+  four named buttons, focus on `main` after Exit). Nothing to fix.

@@ -73,6 +73,9 @@ regions through each flow (November 2026):
   in an `aria-live="polite"`, `aria-atomic` element, so each caption is
   read whole without interrupting; Esc ends the tour.
 
+Checked again on the live site on 8 December 2026 (logging in, a form,
+"Waiting on you" and the autopilot): nothing to fix.
+
 This checks what a screen reader is given, not how it sounds. A
 listen-through with NVDA is still worth doing (in the backlog).
 
