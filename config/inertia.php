@@ -67,4 +67,20 @@ return [
 
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Devtools
+    |--------------------------------------------------------------------------
+    |
+    | Off, always. Inertia's devtools save every page's props to disk in a
+    | local environment, and here those props are workspace data (story 51).
+    |
+    */
+
+    'devtools' => [
+
+        'enabled' => false,
+
+    ],
+
 ];

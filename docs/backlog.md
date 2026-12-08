@@ -3,6 +3,7 @@
 Ideas that are out of scope for the current phase. Each module gets 3 to 5
 stories at most; anything extra lands here instead of in the build.
 
+- Dependabot for Composer and npm (story 51, 2026-12-08): it watches GitHub Actions only, so the PHP advisories went unseen until a manual `composer audit`. Either add both ecosystems to `.github/dependabot.yml` (a cooldown of 14 days matches the two-week rule) or run `composer audit` in CI. Changes CI, so ask first.
 - Run the app under `/mission-control` locally too. Two subfolder bugs so far only showed up on production: the CSP header override (ADR 0006) and route prefixes (ADR 0002). (The post-deploy browser smoke test is done, story 34.)
 - Email invitations for client contacts (needs working mail on the host; story 04 shows a one-time password instead).
 - Dark mode for both portals (the starter kit's appearance toggle is removed in story 03).
