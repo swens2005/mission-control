@@ -34,7 +34,9 @@ const normal: TourTiming = { speed: 100, reducedMotion: false };
 function fakePage(present: string[] = []) {
     const targets = new Set(present);
     const log: string[] = [];
+    const page = { busy: false };
     const adapter: TourAdapter<string> = {
+        busy: () => page.busy,
         find: (name, match) => {
             const key = match?.text ? `${name}:${match.text}` : name;
 
@@ -62,7 +64,7 @@ function fakePage(present: string[] = []) {
         sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     };
 
-    return { adapter, log, targets };
+    return { adapter, log, targets, page };
 }
 
 describe('timings', () => {
@@ -236,6 +238,50 @@ describe('TourRunner', () => {
         await vi.advanceTimersByTimeAsync(WAIT_TIMEOUT_MS + 500);
         await done;
 
+        expect(runner.current.status).toBe('lost');
+        expect(runner.current.message).toBe(
+            'Lost my way at step 2. Take the controls, or restart.',
+        );
+    });
+
+    it('waits for a request in flight before it looks or visits', async () => {
+        // The target is on the old page too, as "View as client" is.
+        const page = fakePage(['switch-portal']);
+        page.page.busy = true;
+        const runner = new TourRunner(
+            [waitFor('switch-portal'), visit('/admin/projects')],
+            page.adapter,
+            normal,
+        );
+
+        const done = runner.play();
+        await vi.advanceTimersByTimeAsync(3000);
+
+        expect(runner.current.index).toBe(0);
+        expect(page.log).toEqual([]);
+
+        page.page.busy = false;
+        await vi.runAllTimersAsync();
+        await done;
+
+        expect(runner.current.status).toBe('done');
+        expect(page.log).toEqual(['visit /admin/projects']);
+    });
+
+    it('carries on when a request never finishes, and can still get lost', async () => {
+        const page = fakePage(['a']);
+        page.page.busy = true;
+        const runner = new TourRunner(
+            [click('a'), waitFor('missing')],
+            page.adapter,
+            normal,
+        );
+
+        const done = runner.play();
+        await vi.runAllTimersAsync();
+        await done;
+
+        expect(page.log).toContain('click a');
         expect(runner.current.status).toBe('lost');
         expect(runner.current.message).toBe(
             'Lost my way at step 2. Take the controls, or restart.',

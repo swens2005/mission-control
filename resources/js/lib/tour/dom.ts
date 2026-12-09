@@ -19,6 +19,27 @@ function isVisible(element: HTMLElement): boolean {
 }
 
 /**
+ * Inertia requests in flight. Every request that starts also finishes,
+ * a cancelled one too, so the count comes back to zero.
+ */
+let inFlight = 0;
+let counting = false;
+
+function countRequests(): void {
+    if (counting) {
+        return;
+    }
+
+    counting = true;
+    router.on('start', () => {
+        inFlight++;
+    });
+    router.on('finish', () => {
+        inFlight = Math.max(0, inFlight - 1);
+    });
+}
+
+/**
  * The browser adapter: real elements, real clicks and input events, an
  * Inertia visit. The cursor and ring are drawn by the provider through
  * the callbacks (positioned with the style prop, so CSP stays strict).
@@ -27,7 +48,11 @@ export function domAdapter(draw: {
     cursor: (point: Point, durationMs: number) => void;
     ring: (box: Box | null) => void;
 }): TourAdapter<HTMLElement> {
+    countRequests();
+
     return {
+        busy: () => inFlight > 0,
+
         find(name, match = {}) {
             const matches = tourElements(name).filter(
                 (element) =>
@@ -106,7 +131,7 @@ export function domAdapter(draw: {
             }
         },
 
-        click(element) {
+        async click(element) {
             draw.ring(null);
             element.focus({ preventScroll: true });
 
@@ -121,6 +146,10 @@ export function domAdapter(draw: {
             } finally {
                 window.confirm = confirm;
             }
+
+            // One turn of the event loop, so a request the click started
+            // counts as in flight before the next step looks.
+            await sleep(0);
         },
 
         press(element, key) {

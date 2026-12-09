@@ -15,6 +15,8 @@ export type TourAdapter<Target = unknown> = {
     visit(url: string): Promise<void>;
     /** Logs out of any demo and lands on the login page. */
     fresh(): Promise<void>;
+    /** True while a request of the page's own is still in flight. */
+    busy(): boolean;
     sleep(ms: number): Promise<void>;
 };
 
@@ -248,11 +250,24 @@ export class TourRunner<Target = unknown> {
                 return true;
 
             case 'visit':
+                // A new visit would cancel the request of the step before.
+                await this.settle(generation);
+
+                if (generation !== this.generation) {
+                    return true;
+                }
+
                 await this.adapter.visit(step.url);
 
                 return true;
 
             case 'fresh':
+                await this.settle(generation);
+
+                if (generation !== this.generation) {
+                    return true;
+                }
+
                 await this.adapter.fresh();
 
                 return true;
@@ -314,14 +329,42 @@ export class TourRunner<Target = unknown> {
         }
     }
 
-    /** Polls for a target until it appears or the timeout passes. */
+    /**
+     * Waits until the page has no request in flight, so a step never acts
+     * on a page that is about to be replaced: a target with the same name
+     * can be on the old page too. Returns the time it waited.
+     */
+    private async settle(
+        generation: number,
+        timeoutMs = WAIT_TIMEOUT_MS,
+    ): Promise<number> {
+        let waited = 0;
+
+        while (
+            generation === this.generation &&
+            waited < timeoutMs &&
+            this.adapter.busy()
+        ) {
+            // Pausing doesn't use up the timeout.
+            await this.gate(generation);
+            await this.adapter.sleep(POLL_MS);
+            waited += POLL_MS;
+        }
+
+        return waited;
+    }
+
+    /**
+     * Polls for a target until it appears or the timeout passes. The page
+     * comes to rest first, within the same timeout.
+     */
     private async findTarget(
         name: string,
         generation: number,
         match?: Match,
         timeoutMs = WAIT_TIMEOUT_MS,
     ): Promise<Target | null> {
-        let waited = 0;
+        let waited = await this.settle(generation, timeoutMs);
 
         while (generation === this.generation) {
             const target = this.adapter.find(name, match);

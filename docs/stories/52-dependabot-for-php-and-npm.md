@@ -22,7 +22,8 @@ were found by a manual `composer audit`. Meagan said yes to this on
 - [x] Vite+ and its two partners (`vite`, `vitest`) are left out: the
       three entries move together, by hand.
 - [x] Nothing else in CI changes, and no GitHub setting is touched.
-- [ ] Dependabot's first pull request for each shows CI passing.
+- [x] Dependabot's first pull request for each shows CI passing (npm,
+      #4, merged on 9 December 2026; nothing was due for Composer).
 
 ## Not in this story
 
