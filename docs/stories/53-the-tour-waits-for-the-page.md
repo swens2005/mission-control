@@ -35,7 +35,7 @@ switch time. A visitor on a slow connection could hit the same thing.
       accepted while a request is in flight; a request that never
       finishes.
 - [x] The browser tours pass ten times in a row locally.
-- [ ] Checked on the live site after the deploy: the full story runs
+- [x] Checked on the live site after the deploy: the full story runs
       to "THE END".
 
 ## Not in this story
